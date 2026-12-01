@@ -34,23 +34,41 @@ func (v Vec2) RotateLeft() Vec2 {
 	return Vec2{v.Y, -v.X}
 }
 
-type Set[T comparable] map[T]struct{}
+type Set[T comparable] struct {
+	data map[T]struct{}
+}
 
-func (s Set[T]) Add(value T) {
-	s[value] = struct{}{}
+func NewSet[T comparable](value ...T) Set[T] {
+	data := make(map[T]struct{}, len(value))
+	for _, v := range value {
+		data[v] = struct{}{}
+	}
+	return Set[T]{data}
+}
+
+func (s Set[T]) Add(value T) bool {
+	pre := len(s.data)
+	s.data[value] = struct{}{}
+	return len(s.data) != pre
 }
 
 func (s Set[T]) Has(value T) bool {
-	_, ok := s[value]
+	_, ok := s.data[value]
 	return ok
 }
 
-func (s Set[T]) Delete(value T) {
-	delete(s, value)
+func (s Set[T]) Delete(value T) bool {
+	pre := len(s.data)
+	delete(s.data, value)
+	return len(s.data) != pre
+}
+
+func (s Set[T]) Len() int {
+	return len(s.data)
 }
 
 func (s Set[T]) ToSlice() []T {
-	return slices.Collect(maps.Keys(s))
+	return slices.AppendSeq(make([]T, 0, len(s.data)), maps.Keys(s.data))
 }
 
 type Map[T any] struct {

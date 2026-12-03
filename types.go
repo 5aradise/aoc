@@ -63,6 +63,16 @@ func (s Set[T]) Delete(value T) bool {
 	return len(s.data) != pre
 }
 
+func (s Set[T]) Values() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for v := range s.data {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+
 func (s Set[T]) Len() int {
 	return len(s.data)
 }

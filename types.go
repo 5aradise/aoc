@@ -26,12 +26,20 @@ func (v Vec2) Sub(dv Vec2) Vec2 {
 	return Vec2{v.X - dv.X, v.Y - dv.Y}
 }
 
+func (v Vec2) Equal(other Vec2) bool {
+	return v.X == other.X && v.Y == other.Y
+}
+
 func (v Vec2) RotateRight() Vec2 {
 	return Vec2{-v.Y, v.X}
 }
 
 func (v Vec2) RotateLeft() Vec2 {
 	return Vec2{v.Y, -v.X}
+}
+
+func (v Vec2) String() string {
+	return fmt.Sprintf("(%d,%d)", v.X, v.Y)
 }
 
 type Set[T comparable] struct {
@@ -79,6 +87,10 @@ func (s Set[T]) Len() int {
 
 func (s Set[T]) ToSlice() []T {
 	return slices.AppendSeq(make([]T, 0, len(s.data)), maps.Keys(s.data))
+}
+
+func (s Set[T]) Clone() Set[T] {
+	return Set[T]{maps.Clone(s.data)}
 }
 
 type Map[T any] struct {

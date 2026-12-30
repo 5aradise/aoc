@@ -1,10 +1,13 @@
 package aoc
 
 import (
+	"errors"
 	"fmt"
 	"iter"
 	"maps"
 	"slices"
+	"strconv"
+	"strings"
 )
 
 type Number interface {
@@ -16,6 +19,31 @@ type Number interface {
 
 type Vec2 struct {
 	X, Y int
+}
+
+func ParseVec2(s string) (Vec2, error) {
+	s = strings.Trim(s, "()[]")
+	sx, sy, ok := strings.Cut(s, ",")
+	if !ok {
+		return Vec2{}, errors.New("can't find comma separator between X and Y")
+	}
+	x, err := strconv.Atoi(sx)
+	if err != nil {
+		return Vec2{}, fmt.Errorf("invalid X number: %w", err)
+	}
+	y, err := strconv.Atoi(sy)
+	if err != nil {
+		return Vec2{}, fmt.Errorf("invalid Y number: %w", err)
+	}
+	return Vec2{x, y}, nil
+}
+
+func (v Vec2) Mul(a int) Vec2 {
+	return Vec2{v.X * a, v.Y * a}
+}
+
+func (v Vec2) Div(a int) Vec2 {
+	return Vec2{v.X / a, v.Y / a}
 }
 
 func (v Vec2) Add(dv Vec2) Vec2 {

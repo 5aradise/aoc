@@ -1,8 +1,12 @@
 package aoc
 
 import (
+	"bufio"
+	"errors"
 	"fmt"
+	"iter"
 	"math"
+	"os"
 )
 
 func Panicf(format string, a ...any) {
@@ -41,4 +45,29 @@ var Epsilon = 0.0001
 
 func IsInteger(f float64) bool {
 	return math.Abs(f-math.Round(f)) < Epsilon
+}
+
+func Lines(file string) (lines iter.Seq[string], close func() error, err error) {
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to open file: %w", err)
+	}
+
+	sc := bufio.NewScanner(f)
+	return func(yield func(string) bool) {
+			for sc.Scan() {
+				if !yield(sc.Text()) {
+					return
+				}
+			}
+		}, func() error {
+			var errs []error
+			if cerr := f.Close(); cerr != nil {
+				errs = append(errs, fmt.Errorf("failed to close file: %w", cerr))
+			}
+			if scerr := sc.Err(); scerr != nil {
+				errs = append(errs, fmt.Errorf("failed to scan file: %w", scerr))
+			}
+			return errors.Join(errs...)
+		}, nil
 }
